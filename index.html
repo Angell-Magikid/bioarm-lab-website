@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioArm Lab | 智能生物实验室机器人</title>
+    <meta name="description" content="基于仿人型双臂机器人的智能生物实验室解决方案，实现实验室全流程自动化操作">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #030712;
+            --bg-secondary: #0a0f1a;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2235;
+            --accent-primary: #10b981;
+            --accent-secondary: #06b6d4;
+            --accent-tertiary: #3b82f6;
+            --accent-gradient: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #3b82f6 100%);
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border-color: rgba(255,255,255,0.08);
+            --border-hover: rgba(255,255,255,0.15);
+            --shadow-primary: 0 25px 50px -12px rgba(0,0,0,0.5);
+            --shadow-glow: 0 0 60px rgba(16, 185, 129, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVIGATION ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0 48px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(3, 7, 18, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-cta {
+            padding: 10px 24px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 120px 48px 80px;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 80% 60%, rgba(6, 182, 212, 0.1), transparent),
+                radial-gradient(ellipse 50% 30% at 20% 80%, rgba(59, 130, 246, 0.08), transparent);
+        }
+
+        .hero-grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+        }
+
+        .hero-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content {
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--accent-primary);
+            font-weight: 500;
+            margin-bottom: 24px;
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 5vw, 64px);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 .gradient {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 18px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 40px;
+            max-width: 540px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 64px;
+        }
+
+        .btn-primary {
+            padding: 14px 32px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary {
+            padding: 14px 32px;
+            background: transparent;
+            border: 1px solid var(--border-hover);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card);
+            border-color: var(--accent-primary);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 48px;
+        }
+
+        .hero-stat {
+            text-align: left;
+        }
+
+        .hero-stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .hero-stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-robot-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .hero-robot-glow {
+            position: absolute;
+            inset: -20%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, transparent 60%);
+            filter: blur(40px);
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .hero-robot-graphic {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .robot-arms-display {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 32px;
+        }
+
+        .robot-arm {
+            width: 120px;
+            height: 200px;
+            position: relative;
+        }
+
+        .robot-arm-segment {
+            position: absolute;
+            background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+            border: 2px solid #4b5563;
+            border-radius: 20px;
+        }
+
+        .robot-arm-segment.upper {
+            width: 40px;
+            height: 80px;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%) rotate(-20deg);
+            transform-origin: bottom center;
+        }
+
+        .robot-arm-segment.lower {
+            width: 35px;
+            height: 70px;
+            left: 50%;
+            top: 55px;
+            transform: translateX(-50%) rotate(30deg);
+            transform-origin: top center;
+        }
+
+        .robot-arm-segment.hand {
+            width: 30px;
+            height: 50px;
+            left: 50%;
+            top: 105px;
+            transform: translateX(-50%) rotate(-10deg);
+            border-radius: 15px 15px 8px 8px;
+        }
+
+        .robot-head {
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+            border: 2px solid #4b5563;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .robot-eye {
+            width: 16px;
+            height: 16px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--accent-primary);
+            animation: blink 3s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        .robot-torso {
+            width: 100px;
+            height: 40px;
+            background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+            border: 2px solid #4b5563;
+            border-radius: 8px;
+        }
+
+        .hero-robot-label {
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .hero-robot-label h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .hero-robot-label p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .floating-badge {
+            position: absolute;
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .floating-badge.top-right {
+            top: 10%;
+            right: -10%;
+            animation-delay: 0s;
+        }
+
+        .floating-badge.bottom-left {
+            bottom: 15%;
+            left: -10%;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating-badge-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .floating-badge-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ===== SECTIONS ===== */
+        section {
+            padding: 120px 48px;
+        }
+
+        .section-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-tag {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 100px;
+            font-size: 12px;
+            color: var(--accent-primary);
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .section-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        /* ===== PROBLEMS ===== */
+        .problems {
+            background: var(--bg-secondary);
+        }
+
+        .problems-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .problem-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-gradient);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .problem-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .problem-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .problem-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .problem-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .problem-stat {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .problem-stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ef4444;
+        }
+
+        .problem-stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ===== FEATURES ===== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 40px;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(16, 185, 129, 0.3);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .feature-number {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 48px;
+            font-weight: 800;
+            color: rgba(16, 185, 129, 0.1);
+            line-height: 1;
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--accent-gradient);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 24px;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .feature-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        /* ===== SCENARIOS ===== */
+        .scenarios {
+            background: var(--bg-secondary);
+        }
+
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .scenario-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s;
+        }
+
+        .scenario-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(16, 185, 129, 0.3);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .scenario-visual {
+            height: 160px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(6, 182, 212, 0.05) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            position: relative;
+        }
+
+        .scenario-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 4px 10px;
+            background: rgba(16, 185, 129, 0.15);
+            border-radius: 6px;
+            font-size: 11px;
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .scenario-content {
+            padding: 24px;
+        }
+
+        .scenario-content h3 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .scenario-content .en {
+            font-size: 12px;
+            color: var(--accent-primary);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .scenario-content p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .scenario-specs {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .scenario-spec {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .scenario-spec span {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        /* ===== TECHNOLOGY ===== */
+        .tech-architecture {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            margin-bottom: 80px;
+        }
+
+        .tech-visual {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 48px;
+            position: relative;
+        }
+
+        .tech-layer {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .tech-layer:hover {
+            border-color: rgba(16, 185, 129, 0.3);
+            transform: translateX(8px);
+        }
+
+        .tech-layer-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .tech-layer-content h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .tech-layer-content p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .tech-arrow {
+            text-align: center;
+            color: var(--accent-primary);
+            font-size: 20px;
+            margin: 8px 0;
+        }
+
+        .tech-specs-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .tech-spec-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tech-spec-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .tech-spec-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 8px;
+        }
+
+        .tech-spec-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* ===== COMPARISON ===== */
+        .comparison {
+            background: var(--bg-secondary);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .comparison-table th {
+            text-align: left;
+            padding: 20px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: var(--bg-card-hover);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comparison-table th.highlight {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-primary);
+        }
+
+        .comparison-table td {
+            padding: 20px 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(16, 185, 129, 0.02);
+        }
+
+        .comparison-table td.highlight {
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .comparison-table .check {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .comparison-table .cross {
+            color: #ef4444;
+        }
+
+        .comparison-table .partial {
+            color: #f59e0b;
+        }
+
+        /* ===== ROADMAP ===== */
+        .roadmap-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .roadmap-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            transition: all 0.4s;
+        }
+
+        .roadmap-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(16, 185, 129, 0.3);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .roadmap-card.current {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, transparent 100%);
+        }
+
+        .roadmap-phase {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 100px;
+            font-size: 12px;
+            color: var(--accent-primary);
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .roadmap-card h3 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .roadmap-timeline {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .roadmap-list {
+            list-style: none;
+        }
+
+        .roadmap-list li {
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 10px 0;
+            padding-left: 24px;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .roadmap-list li:last-child {
+            border-bottom: none;
+        }
+
+        .roadmap-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 18px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+        }
+
+        /* ===== CTA ===== */
+        .cta-section {
+            background: var(--bg-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% 50%, rgba(16, 185, 129, 0.15), transparent);
+        }
+
+        .cta-content {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-content h2 {
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .cta-content p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 80px 48px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 64px;
+        }
+
+        .footer-brand {
+            max-width: 320px;
+        }
+
+        .footer-brand .logo {
+            margin-bottom: 16px;
+        }
+
+        .footer-brand p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .footer-column h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 12px;
+        }
+
+        .footer-column a {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: var(--accent-primary);
+        }
+
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 48px auto 0;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-bottom p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .problems-grid,
+            .scenarios-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tech-specs-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-description {
+                margin: 0 auto 40px;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-stats {
+                justify-content: center;
+            }
+
+            .hero-visual {
+                display: none;
+            }
+
+            .tech-architecture {
+                grid-template-columns: 1fr;
+            }
+
+            .roadmap-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .nav-cta {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            section {
+                padding: 80px 24px;
+            }
+
+            .hero {
+                padding: 100px 24px 60px;
+            }
+
+            .problems-grid,
+            .scenarios-grid,
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 24px;
+            }
+
+            .footer-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon">🤖</div>
+                <div>
+                    <div class="logo-text">BioArm Lab</div>
+                    <div class="logo-sub">智能生物实验室机器人</div>
+                </div>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#problems">行业痛点</a></li>
+                <li><a href="#features">核心能力</a></li>
+                <li><a href="#scenarios">应用场景</a></li>
+                <li><a href="#technology">技术架构</a></li>
+                <li><a href="#comparison">竞争优势</a></li>
+                <li><a href="#roadmap">发展路线</a></li>
+            </ul>
+            <a href="#contact" class="nav-cta">联系我们</a>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid-bg"></div>
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="hero-badge-dot"></span>
+                    智能实验室自动化解决方案
+                </div>
+                <h1>
+                    让机器人<br>
+                    <span class="gradient">接管实验室</span>
+                </h1>
+                <p class="hero-description">
+                    基于仿人型双臂 7 轴自由度机器人，融合 AI 视觉与力控感知技术，实现实验室全流程自动化操作。无需改造现有器材，即插即用。
+                </p>
+                <div class="hero-buttons">
+                    <a href="#contact" class="btn-primary">
+                        预约演示
+                        <span>→</span>
+                    </a>
+                    <a href="#features" class="btn-secondary">
+                        了解更多
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <div class="hero-stat-value">7-Axis</div>
+                        <div class="hero-stat-label">双臂自由度</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-value">±0.1mm</div>
+                        <div class="hero-stat-label">重复精度</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-value">24/7</div>
+                        <div class="hero-stat-label">全天候运行</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-robot-container">
+                    <div class="hero-robot-glow"></div>
+                    <div class="hero-robot-graphic">
+                        <div class="robot-head">
+                            <div class="robot-eye"></div>
+                            <div class="robot-eye"></div>
+                        </div>
+                        <div class="robot-torso"></div>
+                        <div class="robot-arms-display">
+                            <div class="robot-arm">
+                                <div class="robot-arm-segment upper"></div>
+                                <div class="robot-arm-segment lower"></div>
+                                <div class="robot-arm-segment hand"></div>
+                            </div>
+                            <div class="robot-arm">
+                                <div class="robot-arm-segment upper" style="transform: translateX(-50%) rotate(20deg);"></div>
+                                <div class="robot-arm-segment lower" style="transform: translateX(-50%) rotate(-30deg);"></div>
+                                <div class="robot-arm-segment hand" style="transform: translateX(-50%) rotate(10deg);"></div>
+                            </div>
+                        </div>
+                        <div class="hero-robot-label">
+                            <h3>BioArm Lab-1</h3>
+                            <p>仿人型双臂实验室机器人</p>
+                        </div>
+                    </div>
+                    <div class="floating-badge top-right">
+                        <div class="floating-badge-value">99.9%</div>
+                        <div class="floating-badge-label">操作成功率</div>
+                    </div>
+                    <div class="floating-badge bottom-left">
+                        <div class="floating-badge-value">8 大场景</div>
+                        <div class="floating-badge-label">全链路覆盖</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEMS -->
+    <section class="problems" id="problems">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Industry Pain Points</div>
+                <h2 class="section-title">实验室自动化的四大挑战</h2>
+                <p class="section-subtitle">
+                    传统实验室面临效率、可重复性、连续性与成本的多重困境
+                </p>
+            </div>
+            <div class="problems-grid">
+                <div class="problem-card">
+                    <div class="problem-icon">⏰</div>
+                    <h3>重复性劳动占用大量时间</h3>
+                    <p>研究人员每天花费 40-60% 时间在移液、离心、培养等重复操作上，无法专注创新研究。</p>
+                    <div class="problem-stat">
+                        <div class="problem-stat-value">60%</div>
+                        <div class="problem-stat-label">时间浪费在重复操作</div>
+                    </div>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">📊</div>
+                    <h3>实验结果难以复现</h3>
+                    <p>人为操作差异导致实验数据波动大，无法稳定复现。严重影响科研可信度与药物研发进程。</p>
+                    <div class="problem-stat">
+                        <div class="problem-stat-value">70%+</div>
+                        <div class="problem-stat-label">实验无法复现</div>
+                    </div>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">🕐</div>
+                    <h3>时间窗口限制研究连续性</h3>
+                    <p>细胞培养、药物筛选等需要 24 小时连续监控，人工操作受限于工作时段，无法实现真正的连续性实验。</p>
+                    <div class="problem-stat">
+                        <div class="problem-stat-value">8h</div>
+                        <div class="problem-stat-label">每日有效操作时间</div>
+                    </div>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">💰</div>
+                    <h3>传统自动化改造成本高昂</h3>
+                    <p>现有自动化方案需要定制夹具与仪器接口，改造成本高达数十万至数百万元，中小实验室难以承担。</p>
+                    <div class="problem-stat">
+                        <div class="problem-stat-value">¥50万+</div>
+                        <div class="problem-stat-label">传统改造成本</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Core Capabilities</div>
+                <h2 class="section-title">重新定义实验室自动化</h2>
+                <p class="section-subtitle">
+                    仿人型双臂设计 + AI 智能感知 = 像人类一样工作，比人类更精确
+                </p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <span class="feature-number">01</span>
+                    <div class="feature-icon">🦾</div>
+                    <h3>仿人型双臂机械臂</h3>
+                    <p>双臂 7+7 轴自由度设计，模拟人类手臂运动轨迹，可直接操作任意标准实验器材。</p>
+                    <ul class="feature-list">
+                        <li>7 轴冗余自由度</li>
+                        <li>±0.1mm 重复定位精度</li>
+                        <li>2kg 单臂负载</li>
+                        <li>1.2m 工作半径</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-number">02</span>
+                    <div class="feature-icon">👁️</div>
+                    <h3>AI 视觉感知系统</h3>
+                    <p>基于深度学习的 3D 视觉识别，自动识别器材类型、位置与状态，实时感知环境变化。</p>
+                    <ul class="feature-list">
+                        <li>3D 器材识别与定位</li>
+                        <li>条码/二维码自动扫描</li>
+                        <li>液面检测与追踪</li>
+                        <li>异常状态实时报警</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-number">03</span>
+                    <div class="feature-icon">🖐️</div>
+                    <h3>灵巧手夹爪系统</h3>
+                    <p>模块化快换夹爪设计，自动识别并更换末端工具，一机多用，灵活应对不同操作。</p>
+                    <ul class="feature-list">
+                        <li>移液器快换接口</li>
+                        <li>多规格夹爪兼容</li>
+                        <li>5 秒内自动换装</li>
+                        <li>力控抓取保护</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-number">04</span>
+                    <div class="feature-icon">🧠</div>
+                    <h3>智能实验协议引擎</h3>
+                    <p>自然语言描述实验方案，AI 自动解析并生成执行指令，支持复杂实验流程编排。</p>
+                    <ul class="feature-list">
+                        <li>自然语言协议输入</li>
+                        <li>自适应任务规划</li>
+                        <li>异常检测与恢复</li>
+                        <li>实验数据自动记录</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-number">05</span>
+                    <div class="feature-icon">☁️</div>
+                    <h3>云端协同调度</h3>
+                    <p>多机器人协同作业，远程监控与云端管理，支持跨地域实验室的统一调度与数据汇聚。</p>
+                    <ul class="feature-list">
+                        <li>多机协同调度</li>
+                        <li>7×24 小时远程监控</li>
+                        <li>LIMS 系统集成</li>
+                        <li>REST API 开放接口</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-number">06</span>
+                    <div class="feature-icon">🏭</div>
+                    <h3>洁净室级设计</h3>
+                    <p>ISO 5 级洁净室兼容，低噪音运行设计，适用于 GMP 生产车间与高洁净度要求的场景。</p>
+                    <ul class="feature-list">
+                        <li>ISO 5 洁净等级</li>
+                        <li><55dB 低噪音</li>
+                        <li>防静电设计</li>
+                        <li>HEPA 过滤风道</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCENARIOS -->
+    <section class="scenarios" id="scenarios">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Application Scenarios</div>
+                <h2 class="section-title">覆盖实验室全链路操作</h2>
+                <p class="section-subtitle">
+                    8 大核心场景，从样品存取到细胞培养，全程自动化
+                </p>
+            </div>
+            <div class="scenarios-grid">
+                <div class="scenario-card">
+                    <div class="scenario-visual">
+                        <span class="scenario-tag">Core</span>
+                        💧
+                    </div>
+                    <div class="scenario-content">
+                        <h3>精密移液</h3>
+                        <div class="en">Precision Pipetting</div>
+                        <p>自动识别移液器规格，执行 nL 至 mL 级精确分液，多通道并行操作。</p>
+                        <div class="scenario-specs">
+                            <span class="scenario-spec">精度: <span>±0.1μL</span></span>
+                            <span class="scenario-spec">通量: <span>96孔/5min</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-visual">
+                        <span class="scenario-tag">Core</span>
+                        🧪
+                    </div>
+                    <div class="scenario-content">
+                        <h3>微量管操作</h3>
+                        <div class="en">Microtube Handling</div>
+                        <p>自动识别、抓取、开盖、转移离心管，支持条码扫描与样本追踪。</p>
+                        <div class="scenario-specs">
+                            <span class="scenario-spec">规格: <span>0.2-2mL</span></span>
+                            <span class="scenario-spec">速度: <span>120管/h</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-visual">
+                        🔄
+                    </div>
+                    <div class="scenario-content">
+                        <h3>离心机操作</h3>
+                        <div class="en">Centrifuge Operation</div>
+                        <p>自动开关离心机盖，取放样本管，设定转速与时间，支持冷冻离心。</p>
+                        <div class="scenario-specs">
+                            <span class="scenario-spec">转速: <span>15,000rpm</span></span>
+                            <span class="scenario-spec">温控: <span>-20°C~40°C</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-visual">
+                        🌡️
+                    </div>
+                    <div class="scenario-content">
+                        <h3>恒温金属浴</h3>
+                        <div class="en">Block Incubator</div>
+                        <p>操作金属浴与干式恒温器，确保酶反应与核酸扩增条件精确可控。</p>
+                        <div class="scenario-specs">
+                            <span class="scenario-spec">温控: <span>±0.1°C</span></span>
+                            <span class="scenario-spec">模块: <span>24/96孔</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-visual">
+                        🧫
+                    </div>
+                    <div class="scenario-content">
+                        <h3>CO₂ 培养箱</h3>
+                        <div class="en">CO₂ Incubator</div>
+                        <p>自动开关培养箱门，取放细胞培养板，监控温度与 CO₂ 浓度。</p>
+                        <div class="scenario-specs">
+                            <span class="scenario-spec">温控: <span>37°C ±0.1</span></span>
+                            <span class="scenario-spec">CO₂: <span>5% ±0.1%</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-visual">
+                        ❄️
+                    </div>
+                    <div class="scenario-content">
+                        <h3>低温存储</h3>
+                        <div class="en">Freezer & Cryo Storage</div>
+                        <p>操作 -80°C 超低温冰箱与液氮罐，自动存取样品，支持条码追踪。</p>
+                        <div class="scenario-specs">
+                            <span class="scenario-spec">温度: <span>-80°C/-196°C</span></span>
+                            <span class="scenario-spec">追踪: <span>条码管理</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-visual">
+                        📷
+                    </div>
+                    <div class="scenario-content">
+                        <h3>显微镜协作</h3>
+                        <div class="en">Microscope Integration</div>
+                        <p>自动放置样品至载物台，结合 AI 视觉进行细胞计数与形态分析。</p>
+                        <div class="scenario-specs">
+                            <span class="scenario-spec">放大: <span>4x-100x</span></span>
+                            <span class="scenario-spec">分析: <span>AI实时</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="scenario-card">
+                    <div class="scenario-visual">
+                        💉
+                    </div>
+                    <div class="scenario-content">
+                        <h3>废液处理</h3>
+                        <div class="en">Aspirator & Waste</div>
+                        <p>连接真空抽吸系统，自动执行培养基更换与废液抽吸，避免交叉污染。</p>
+                        <div class="scenario-specs">
+                            <span class="scenario-spec">真空: <span>-0.08MPa</span></span>
+                            <span class="scenario-spec">分类: <span>3类废液</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECHNOLOGY -->
+    <section class="technology" id="technology">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Technical Architecture</div>
+                <h2 class="section-title">四层技术架构</h2>
+                <p class="section-subtitle">
+                    从智能决策到精准执行，构建完整的实验室自动化技术栈
+                </p>
+            </div>
+            <div class="tech-architecture">
+                <div class="tech-visual">
+                    <div class="tech-layer">
+                        <div class="tech-layer-icon">🧠</div>
+                        <div class="tech-layer-content">
+                            <h4>智能决策层</h4>
+                            <p>实验协议解析 · 任务规划 · 异常判断</p>
+                        </div>
+                    </div>
+                    <div class="tech-arrow">↓</div>
+                    <div class="tech-layer">
+                        <div class="tech-layer-icon">👁️</div>
+                        <div class="tech-layer-content">
+                            <h4>感知层</h4>
+                            <p>3D 视觉 · 力控反馈 · 条码扫描 · 环境监测</p>
+                        </div>
+                    </div>
+                    <div class="tech-arrow">↓</div>
+                    <div class="tech-layer">
+                        <div class="tech-layer-icon">🦾</div>
+                        <div class="tech-layer-content">
+                            <h4>执行层</h4>
+                            <p>双臂机械臂 · 灵巧手夹爪 · 移液器接口</p>
+                        </div>
+                    </div>
+                    <div class="tech-arrow">↓</div>
+                    <div class="tech-layer">
+                        <div class="tech-layer-icon">☁️</div>
+                        <div class="tech-layer-content">
+                            <h4>数据与调度层</h4>
+                            <p>实验记录 · LIMS 集成 · 多机协同 · 远程监控</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="tech-content">
+                    <h3 style="font-size: 24px; margin-bottom: 24px;">核心技术规格</h3>
+                    <div class="tech-specs-grid">
+                        <div class="tech-spec-card">
+                            <div class="tech-spec-value">7+7</div>
+                            <div class="tech-spec-label">双臂自由度</div>
+                        </div>
+                        <div class="tech-spec-card">
+                            <div class="tech-spec-value">±0.1mm</div>
+                            <div class="tech-spec-label">定位精度</div>
+                        </div>
+                        <div class="tech-spec-card">
+                            <div class="tech-spec-value">2kg×2</div>
+                            <div class="tech-spec-label">单臂负载</div>
+                        </div>
+                        <div class="tech-spec-card">
+                            <div class="tech-spec-value">1.2m</div>
+                            <div class="tech-spec-label">工作半径</div>
+                        </div>
+                        <div class="tech-spec-card">
+                            <div class="tech-spec-value">ISO 5</div>
+                            <div class="tech-spec-label">洁净等级</div>
+                        </div>
+                        <div class="tech-spec-card">
+                            <div class="tech-spec-value">&lt;55dB</div>
+                            <div class="tech-spec-label">运行噪音</div>
+                        </div>
+                        <div class="tech-spec-card">
+                            <div class="tech-spec-value">WiFi/5G</div>
+                            <div class="tech-spec-label">无线连接</div>
+                        </div>
+                        <div class="tech-spec-card">
+                            <div class="tech-spec-value">REST API</div>
+                            <div class="tech-spec-label">开放接口</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMPARISON -->
+    <section class="comparison" id="comparison">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Competitive Advantage</div>
+                <h2 class="section-title">为什么选择我们</h2>
+                <p class="section-subtitle">
+                    与传统自动化方案对比，我们提供更灵活、更智能、更低成本的解决方案
+                </p>
+            </div>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>特性</th>
+                        <th>传统自动化</th>
+                        <th>单臂机器人</th>
+                        <th class="highlight">BioArm Lab</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>器材兼容性</td>
+                        <td class="cross">需定制夹具</td>
+                        <td class="partial">部分兼容</td>
+                        <td class="highlight check">✓ 直接使用标准器材</td>
+                    </tr>
+                    <tr>
+                        <td>双臂协同</td>
+                        <td class="cross">不支持</td>
+                        <td class="cross">单臂限制</td>
+                        <td class="highlight check">✓ 7+7 轴协同</td>
+                    </tr>
+                    <tr>
+                        <td>部署周期</td>
+                        <td>3-6 个月</td>
+                        <td>1-2 个月</td>
+                        <td class="highlight">1-2 周</td>
+                    </tr>
+                    <tr>
+                        <td>协议灵活性</td>
+                        <td class="cross">固定程序</td>
+                        <td class="partial">有限</td>
+                        <td class="highlight check">✓ 自然语言描述</td>
+                    </tr>
+                    <tr>
+                        <td>AI 视觉感知</td>
+                        <td class="cross">无</td>
+                        <td class="partial">基础识别</td>
+                        <td class="highlight check">✓ 3D 视觉 + 力控</td>
+                    </tr>
+                    <tr>
+                        <td>洁净室兼容</td>
+                        <td class="partial">部分型号</td>
+                        <td class="partial">可选配置</td>
+                        <td class="highlight check">✓ ISO 5 级标准</td>
+                    </tr>
+                    <tr>
+                        <td>远程实验管理</td>
+                        <td class="cross">不支持</td>
+                        <td class="partial">基础功能</td>
+                        <td class="highlight check">✓ 云端全功能</td>
+                    </tr>
+                    <tr>
+                        <td>初始投入成本</td>
+                        <td>¥50-500 万</td>
+                        <td>¥20-80 万</td>
+                        <td class="highlight">¥15 万起</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="roadmap" id="roadmap">
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-tag">Development Roadmap</div>
+                <h2 class="section-title">发展路线图</h2>
+                <p class="section-subtitle">
+                    分三阶段实现从核心功能到完整生态的跨越
+                </p>
+            </div>
+            <div class="roadmap-grid">
+                <div class="roadmap-card current">
+                    <span class="roadmap-phase">Phase 01</span>
+                    <h3>核心功能验证</h3>
+                    <div class="roadmap-timeline">2026 Q3 - 2027 Q1</div>
+                    <ul class="roadmap-list">
+                        <li>双臂 7 轴机械臂开发</li>
+                        <li>精密移液模块集成</li>
+                        <li>AI 视觉识别系统</li>
+                        <li>基础协议编辑器</li>
+                        <li>单场景 POC 验证</li>
+                    </ul>
+                </div>
+                <div class="roadmap-card">
+                    <span class="roadmap-phase">Phase 02</span>
+                    <h3>场景扩展与集成</h3>
+                    <div class="roadmap-timeline">2027 Q2 - 2028 Q1</div>
+                    <ul class="roadmap-list">
+                        <li>8 大场景全覆盖</li>
+                        <li>多机器人协同调度</li>
+                        <li>LIMS 与数据平台集成</li>
+                        <li>云端远程监控系统</li>
+                        <li>3-5 个标杆客户落地</li>
+                    </ul>
+                </div>
+                <div class="roadmap-card">
+                    <span class="roadmap-phase">Phase 03</span>
+                    <h3>生态构建与规模复制</h3>
+                    <div class="roadmap-timeline">2028 Q2 - 2029</div>
+                    <ul class="roadmap-list">
+                        <li>Smart Lab 完整生态</li>
+                        <li>开放 API 与设备接入</li>
+                        <li>行业垂直解决方案</li>
+                        <li>全球化服务网络</li>
+                        <li>机器人群体生物学 RCBL</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="contact">
+        <div class="cta-bg"></div>
+        <div class="section-container cta-content">
+            <h2>准备好开启智能实验室新时代了吗？</h2>
+            <p>
+                联系我们预约产品演示，了解 BioArm Lab 如何为您的实验室降本增效
+            </p>
+            <div class="cta-buttons">
+                <a href="mailto:contact@bioarmlab.com" class="btn-primary">
+                    预约演示
+                    <span>→</span>
+                </a>
+                <a href="tel:+1-310-780-3793" class="btn-secondary">
+                    电话咨询
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="#" class="logo">
+                    <div class="logo-icon">🤖</div>
+                    <div>
+                        <div class="logo-text">BioArm Lab</div>
+                        <div class="logo-sub">智能生物实验室机器人</div>
+                    </div>
+                </a>
+                <p>
+                    基于仿人型双臂机器人与 AI 技术，为生命科学实验室提供全流程自动化解决方案，加速科研进程，释放创新潜力。
+                </p>
+            </div>
+            <div class="footer-column">
+                <h4>产品</h4>
+                <ul>
+                    <li><a href="#features">核心能力</a></li>
+                    <li><a href="#scenarios">应用场景</a></li>
+                    <li><a href="#technology">技术架构</a></li>
+                    <li><a href="#comparison">竞争优势</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>公司</h4>
+                <ul>
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="#">团队介绍</a></li>
+                    <li><a href="#roadmap">发展路线</a></li>
+                    <li><a href="#">新闻动态</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>联系</h4>
+                <ul>
+                    <li><a href="mailto:contact@bioarmlab.com">contact@bioarmlab.com</a></li>
+                    <li><a href="tel:+1-310-780-3793">+1 (310) 780-3793</a></li>
+                    <li><a href="#">Frisco, Texas, USA</a></li>
+                    <li><a href="#">Shanghai, China</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 BioArm Lab. All rights reserved.</p>
+            <p>Powered by MAGIKID Robotics</p>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards
+        document.querySelectorAll('.problem-card, .feature-card, .scenario-card, .roadmap-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
